@@ -194,7 +194,14 @@ vim.keymap.set('t', '<Esc><Esc>', '<C-\\><C-n>', { desc = 'Exit terminal mode' }
 --
 --  See `:help wincmd` for a list of all window commands
 vim.keymap.set('n', '<C-h>', '<C-w><C-h>', { desc = 'Move focus to the left window' })
-vim.keymap.set('n', '<C-l>', '<C-w><C-l>', { desc = 'Move focus to the right window' })
+local default_ctrl_l = vim.fn.maparg('<C-l>', 'n')
+local multicursor_ns = vim.api.nvim_create_namespace('nvim.multicursor')
+vim.keymap.set('n', '<C-l>', function()
+  if #vim.api.nvim_buf_get_extmarks(0, multicursor_ns, 0, -1, { limit = 1 }) > 0 then
+    return default_ctrl_l
+  end
+  return '<C-w><C-l>'
+end, { expr = true, desc = 'Clear multicursors or move focus to the right window' })
 vim.keymap.set('n', '<C-j>', '<C-w><C-j>', { desc = 'Move focus to the lower window' })
 vim.keymap.set('n', '<C-k>', '<C-w><C-k>', { desc = 'Move focus to the upper window' })
 
